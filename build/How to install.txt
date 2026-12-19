@@ -1,27 +1,43 @@
 KurzFiler for macOS 2.0 (Apple Silicon)
 =======================================
 
-INSTALL
-1. Drag KurzFiler.app into your Applications folder.
-2. Double-click it. The first time, macOS will say it can't verify the
-   developer, because the app isn't sold through Apple. Click "Done".
-3. Open System Settings > Privacy & Security, scroll down, and click
-   "Open Anyway" next to the KurzFiler message. Confirm with your password.
-   From then on KurzFiler opens normally, and .krz/.k25/.k26 files open in
-   it with a double-click.
+REQUIREMENTS
+- A Mac computer with Apple Silicon (M1 or newer).
+- macOS 12 or newer.
 
-   (Alternative: in Terminal, run
-    xattr -dr com.apple.quarantine /Applications/KurzFiler.app )
+INSTALLATION
+Apple did not notarize this application. Thus, macOS stops the application
+the first time that you open it. Do the procedure that follows.
 
-USING IT
-- Open: a .krz, .k25 or .k26 file. Choose several files to join them.
-- Import: WAV/AIFF/IFF audio becomes K2000 samples. Other Kurzweil files are
-  added too. The Fill Mode (sidebar) decides the new ID numbers.
-- Select samples, then use Object > New Instrument or New Drumset to make a
-  playable program. Set the root keys first (Set Root Key / Guess Root).
-- Save As lets you choose K2000 (.krz), K2500 (.k25) or K2600 (.k26).
-  Newer program features are removed when you save for an older instrument.
-- Space plays the selected sample. Click keys in a keymap to hear them.
+1. Drag KurzFiler.app into the Applications folder.
+2. Double-click KurzFiler.app. macOS shows a message. Click "Done".
+3. Open System Settings > Privacy & Security.
+4. Scroll down to the KurzFiler message. Click "Open Anyway".
+5. Type your password to confirm.
 
-Free software, GNU GPL v3 or later. Based on KurzFiler by Marc Halbruegge and
-Sven Thoennissen.
+After this procedure, KurzFiler opens correctly. When you double-click a
+.krz, .k25 or .k26 file, the file opens in KurzFiler.
+
+As an alternative to steps 2 to 5, type this command in Terminal:
+   xattr -dr com.apple.quarantine /Applications/KurzFiler.app
+
+OPERATION
+- To open a file, select a .krz, .k25 or .k26 file. To join files, select
+  more than one file.
+- To import audio, select WAV, AIFF or IFF files. KurzFiler changes them
+  into K2000 samples. You can also import other Kurzweil files. The Fill
+  Mode in the sidebar sets the ID numbers of the new objects.
+- To make a program that you can play, do these steps:
+  1. Set the root keys of the samples. Use Set Root Key or Guess Root.
+  2. Select the samples.
+  3. Select Object > New Instrument or Object > New Drumset.
+- To save a file for an instrument, use Save As. Select K2000 (.krz),
+  K2500 (.k25) or K2600 (.k26). When you save a file for an older
+  instrument, KurzFiler removes the program functions that the older
+  instrument does not have.
+- To play the selected sample, push the Space bar.
+- To play a key of a keymap, click the key.
+
+LICENSE
+This program is free software under the GNU GPL v3 or a later version.
+It comes from KurzFiler by Marc Halbruegge and Sven Thoennissen.

@@ -1,96 +1,132 @@
 # KurzFiler for macOS
 
-A modern, native Apple Silicon re-creation of **KurzFiler**, the classic file manager for **Kurzweil K2000, K2500 and K2600** instruments. It opens and saves `.krz`, `.k25` and `.k26` files, turns WAV/AIFF audio into K2000 samples, and builds programs and keymaps from them. No Java required.
+KurzFiler for macOS is a file manager for the **Kurzweil K2000, K2500 and K2600** instruments. It is a new version of the original KurzFiler program. It operates natively on Mac computers with Apple Silicon. It does not use Java.
 
-![KurzFiler showing a sample with its waveform](docs/screenshot-sample.png)
+KurzFiler for macOS can do these tasks:
 
-## Features
+- Open and save `.krz`, `.k25` and `.k26` files.
+- Change WAV and AIFF audio into K2000 samples.
+- Make programs and keymaps from these samples.
 
-Everything the original KurzFiler (1.1d / 1.2) does:
+![KurzFiler shows a sample and its waveform](docs/screenshot-sample.png)
 
-- Open, join and save Kurzweil files. **Save As** targets the K2000 (`.krz`), K2500 (`.k25`) or K2600 (`.k26`); newer program features are removed for older instruments.
-- Import **WAV** (8/16/24-bit, float, mono/stereo, with loop and root from the `smpl` chunk), **AIFF/AIFF-C** and Amiga **IFF 8SVX** as samples.
-- Export samples as WAV (with loop and root key).
-- Rename, delete (optionally with unused dependants), unlimited undo/redo.
-- **Set Root Key**, **Guess Root from Name**, **AltStart to SampleEnd**.
-- **New Instrument** (chromatic keymap, gaps filled), **New Drumset**, **Velocity Split Keymap**.
-- **Compact Keymap** (KCompact: combines a keymap's samples into one multi-root sample).
-- **Select Dependants / Select Users**, **Save Selected**, **Remap IDs**, **File Information**.
-- **Fill mode**: Fill (first free IDs from a start number, default 200), Append or Merge.
+## Functions
 
-New in this version:
+KurzFiler for macOS has all the functions of the original KurzFiler (versions 1.1d and 1.2):
 
-- Waveform view and playback (Space), and a playable keymap keyboard.
-- Inspector showing how programs, keymaps and samples link together.
-- Search filter, sortable columns, light and dark mode.
-- Native Mac menus, file associations, Open Recent, drag and drop.
+- Open, join and save Kurzweil files. Use **Save As** to save a file for the K2000 (`.krz`), the K2500 (`.k25`) or the K2600 (`.k26`). When you save a file for an older instrument, KurzFiler removes the program functions that the older instrument does not have.
+- Import audio files as samples. KurzFiler accepts these formats:
+  - **WAV**: 8-bit, 16-bit, 24-bit and floating point, mono and stereo. KurzFiler reads the loop and the root key from the `smpl` chunk.
+  - **AIFF** and **AIFF-C**.
+  - Amiga **IFF 8SVX**.
+- Export samples as WAV files. The WAV file contains the loop and the root key.
+- Rename and delete objects. When you delete an object, you can also delete the dependants that no other object uses. You can undo and redo all changes.
+- Use **Set Root Key**, **Guess Root from Name** and **AltStart to SampleEnd**.
+- Use **New Instrument** to make a chromatic keymap. KurzFiler fills the gaps between the samples.
+- Use **New Drumset** and **Velocity Split Keymap**.
+- Use **Compact Keymap** (KCompact). This function puts all the samples of a keymap into one sample with many root keys.
+- Use **Select Dependants**, **Select Users**, **Save Selected**, **Remap IDs** and **File Information**.
+- Select a **Fill mode**:
+  - **Fill**: KurzFiler gives new objects the first free IDs after a start number. The default start number is 200.
+  - **Append**.
+  - **Merge**.
+
+These functions are new in this version:
+
+- A waveform view. Push the Space bar to play the selected sample.
+- A keyboard in the keymap view. Click a key to play it.
+- An inspector. It shows the links between programs, keymaps and samples.
+- A search filter, columns that you can sort, and a light mode and a dark mode.
+- Mac menus, file associations, **Open Recent**, and drag and drop.
 
 | Keymap view | Dark mode |
 |---|---|
-| ![Keymap](docs/screenshot-keymap.png) | ![Dark mode](docs/screenshot-dark.png) |
+| ![Keymap view](docs/screenshot-keymap.png) | ![Dark mode](docs/screenshot-dark.png) |
 
-## Install
+## Requirements
 
-Download `KurzFiler-mac-arm64.zip` from the [Releases](../../releases) page, unzip it and drag **KurzFiler.app** to Applications.
+- A Mac computer with Apple Silicon (M1 or newer).
+- macOS 12 or newer.
 
-The app is not notarized by Apple, so the first launch is blocked. Open **System Settings → Privacy & Security** and click **Open Anyway**. Alternatively, run:
+## Installation
+
+Apple did not notarize this application. Thus, macOS stops the application the first time that you open it. Do the procedure that follows to open it.
+
+1. Download `KurzFiler-mac-arm64.zip` from the [Releases](../../releases) page.
+2. Unzip the file.
+3. Drag **KurzFiler.app** into the **Applications** folder.
+4. Double-click **KurzFiler.app**. macOS shows a message. Click **Done**.
+5. Open **System Settings > Privacy & Security**.
+6. Click **Open Anyway**.
+
+As an alternative to steps 4 to 6, type this command in Terminal:
 
 ```sh
 xattr -dr com.apple.quarantine /Applications/KurzFiler.app
 ```
 
-Requires an Apple Silicon Mac (M1 or later), macOS 12 or newer.
+## Structure of the source code
 
-## How it is built
-
-| Path | What |
+| Path | Contents |
 |---|---|
-| `app/krz-core.js` | The file-format library: parsing and writing K2x00 files, audio import/export, all object operations. No dependencies; runs in Node and the browser. |
-| `app/index.html`, `app.js`, `app.css` | The user interface. It also runs in a plain browser (open `app/index.html`), with downloads instead of save dialogs. |
-| `app/main.js`, `app/preload.js` | The Electron shell: window, native menus, file dialogs, file associations. |
-| `build/package.py` | Assembles `KurzFiler.app` from the official Electron macOS arm64 runtime and ad-hoc signs it. |
-| `build/make_icon.py` | Draws the app icon. |
-| `test/` | Differential tests against the original KurzFiler, plus audio, UI and Electron tests. |
+| `app/krz-core.js` | The file-format library. It reads and writes K2x00 files, imports and exports audio, and does all the operations on objects. It has no dependencies. It operates in Node and in a web browser. |
+| `app/index.html`, `app.js`, `app.css` | The user interface. It also operates in a web browser. To use it in a web browser, open `app/index.html`. In a web browser, the application downloads files. It does not show save dialogs. |
+| `app/main.js`, `app/preload.js` | The Electron shell. It controls the window, the Mac menus, the file dialogs and the file associations. |
+| `build/package.py` | This script makes `KurzFiler.app` from the official Electron macOS arm64 runtime. It also adds an ad-hoc signature to the application. |
+| `build/make_icon.py` | This script draws the application icon. |
+| `test/` | The tests. These tests compare the results with the original KurzFiler. There are also tests for audio, for the user interface and for Electron. |
 
-### Building the app
+### Build the application
 
-You need Python 3, `zip`/`unzip`, the Electron 39.2.7 `darwin-arm64` zip from the [Electron releases](https://github.com/electron/electron/releases/tag/v39.2.7), and [`rcodesign`](https://github.com/indygreg/apple-platform-rs) (works on macOS and Linux):
+You must have these items:
+
+- Python 3.
+- The `zip` and `unzip` programs.
+- The Electron 39.2.7 `darwin-arm64` zip file. Get it from the [Electron releases](https://github.com/electron/electron/releases/tag/v39.2.7) page.
+- [`rcodesign`](https://github.com/indygreg/apple-platform-rs). It operates on macOS and on Linux.
+
+To build the application, type this command:
 
 ```sh
 ELECTRON_ZIP=path/to/electron-v39.2.7-darwin-arm64.zip RCODESIGN=path/to/rcodesign python3 build/package.py
-# -> dist/KurzFiler-mac-arm64.zip
 ```
 
-To run from source during development, install Electron and run `electron app`.
+The script writes the application to `dist/KurzFiler-mac-arm64.zip`.
+
+To start the application from the source code, install Electron. Then type `electron app`.
 
 ### Tests
 
-The core is checked against the original program. The test harness (`test/Ref.java`) drives the original KurzFiler classes headlessly, and `difftest.js` compares their output with this implementation, byte for byte where possible.
+The tests compare the results of this application with the results of the original program. The test harness `test/Ref.java` operates the original KurzFiler classes without a user interface. The script `difftest.js` compares their output with the output of this application. Where possible, it compares the files byte by byte.
+
+To do the tests, type these commands:
 
 ```sh
-git clone https://github.com/SpotlightKid/kurzfiler test/.work/kurzfiler   # original sources + test files
-cp path/to/KurzFiler.jar test/.work/KurzFiler.jar                           # original 1.1d jar
+git clone https://github.com/SpotlightKid/kurzfiler test/.work/kurzfiler   # original source code and test files
+cp path/to/KurzFiler.jar test/.work/KurzFiler.jar                           # original 1.1d jar file
 python3 test/make_audio.py
-node test/difftest.js      # 63 checks against the original (needs a JDK)
+node test/difftest.js      # 63 checks against the original program (a JDK is necessary)
 node test/audiotest.js
-python3 test/uitest.py     # needs Playwright
+python3 test/uitest.py     # Playwright is necessary
 ```
 
-### Deliberate differences from the original
+### Differences from the original program
 
-- **Opening a file keeps the instrument's object numbers.** The original renumbered everything from 200 in Fill mode.
-- **Real envelope offsets in multi-root samples are kept.** The original rewrote them, which damaged K2600 samples.
-- **Names longer than 16 characters from `.k26` files are kept.** They're only shortened when saving for the K2000.
-- **Compact Keymap keeps object numbers and refuses to mix mono and stereo samples.** The original reused sample ID 1000 for every compaction.
-- **Deleting with dependants only removes keymaps and samples that nothing else uses.**
-- **Fill mode renumbers only programs, keymaps and samples.** Setups and studios keep their numbers.
+This application is different from the original program in these ways. These differences are intentional.
+
+- **When you open a file, KurzFiler keeps the object numbers of the instrument.** In Fill mode, the original program changed all the numbers to start at 200.
+- **KurzFiler keeps the real envelope offsets in samples with many root keys.** The original program changed these offsets. This caused damage to K2600 samples.
+- **KurzFiler keeps names from `.k26` files that are longer than 16 characters.** KurzFiler makes these names shorter only when you save a file for the K2000.
+- **Compact Keymap keeps the object numbers. It does not mix mono samples and stereo samples.** The original program used sample ID 1000 for each compaction.
+- **When you delete an object with its dependants, KurzFiler removes only the keymaps and samples that no other object uses.**
+- **Fill mode changes only the numbers of programs, keymaps and samples.** Setups and studios keep their numbers.
 
 ## License and credits
 
 Copyright © 2026 leonardolopezchavira.
 
-This program is free software: you can redistribute it and/or modify it under the terms of the **GNU General Public License, version 3** or (at your option) any later version. See [LICENSE](LICENSE).
+This program is free software. The **GNU General Public License, version 3**, or (at your option) a later version, applies to it. Under the terms of this license, you can distribute the program again and you can change it. Refer to the [LICENSE](LICENSE) file.
 
-It is a derivative of [KurzFiler](https://github.com/SpotlightKid/kurzfiler) © 2001–2008 Marc Halbrügge and Sven Thoennissen, released under the GNU GPL version 2 or (at your option) any later version. That "or any later version" clause is what allows this version to be distributed under GPLv3.
+This program comes from [KurzFiler](https://github.com/SpotlightKid/kurzfiler), © 2001–2008 Marc Halbrügge and Sven Thoennissen. The original KurzFiler has the GNU GPL version 2 or (at your option) a later version. Because of the "or a later version" clause, you can distribute this version under GPLv3.
 
-Kurzweil, K2000, K2500 and K2600 are trademarks of their respective owners. This project is not affiliated with them.
+Kurzweil, K2000, K2500 and K2600 are trademarks of their owners. This project has no relation with these owners.
