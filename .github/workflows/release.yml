@@ -1,0 +1,98 @@
+# Builds KurzFiler.app for Apple Silicon, puts it in a DMG and publishes a GitHub release.
+#
+# - Push a tag such as v2.0.0: the workflow builds the DMG and publishes the release.
+#   The release text comes from docs/release-notes/<tag>.md (or is generated if that file is missing).
+# - Run the workflow manually (Actions tab > Build and release > Run workflow): it only builds
+#   the DMG and keeps it as a workflow artifact, so you can test it before you tag.
+#
+# The job runs on macOS because only Apple's hdiutil makes a compressed DMG.
+
+name: Build and release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  ELECTRON_VERSION: 39.2.7
+  ELECTRON_SHA256: bda657a77c074ee0c6a0e5d5f6de17918d7cf959306b454f6fadb07a08588883
+  RCODESIGN_VERSION: 0.29.0
+  RCODESIGN_SHA256: d98372d5524226ccf9dc0eda03d4e4f5826182dabb2fc3f2bd303ed9113a748d
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check that the tag matches app/package.json
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          version=$(python3 -c "import json; print(json.load(open('app/package.json'))['version'])")
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match app/package.json version $version"
+            exit 1
+          fi
+
+      - name: Download Electron and rcodesign
+        run: |
+          mkdir -p build/cache
+          curl -sSfL -o build/cache/electron.zip \
+            "https://github.com/electron/electron/releases/download/v${ELECTRON_VERSION}/electron-v${ELECTRON_VERSION}-darwin-arm64.zip"
+          echo "${ELECTRON_SHA256}  build/cache/electron.zip" | shasum -a 256 -c -
+          curl -sSfL -o build/cache/rcodesign.tgz \
+            "https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign%2F${RCODESIGN_VERSION}/apple-codesign-${RCODESIGN_VERSION}-macos-universal.tar.gz"
+          echo "${RCODESIGN_SHA256}  build/cache/rcodesign.tgz" | shasum -a 256 -c -
+          tar -xzf build/cache/rcodesign.tgz -C build/cache --strip-components=1
+
+      - name: Build KurzFiler.app and the DMG
+        run: |
+          ELECTRON_ZIP=build/cache/electron.zip RCODESIGN=build/cache/rcodesign python3 build/package.py
+          cd dist && shasum -a 256 KurzFiler-mac-arm64.dmg | tee SHA256SUMS.txt
+
+      - name: Check the DMG
+        run: |
+          hdiutil verify dist/KurzFiler-mac-arm64.dmg
+          mnt=$(mktemp -d)
+          hdiutil attach -nobrowse -readonly -mountpoint "$mnt" dist/KurzFiler-mac-arm64.dmg
+          ls -la "$mnt"
+          codesign --verify --deep --verbose=2 "$mnt/KurzFiler.app"
+          hdiutil detach "$mnt"
+
+      - name: Keep the DMG as a workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: KurzFiler-mac-arm64
+          path: |
+            dist/KurzFiler-mac-arm64.dmg
+            dist/SHA256SUMS.txt
+
+      - name: Publish the release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes="docs/release-notes/${GITHUB_REF_NAME}.md"
+          if [ -f "$notes" ]; then
+            cp "$notes" dist/notes.md
+          else
+            echo "Release ${GITHUB_REF_NAME}." > dist/notes.md
+          fi
+          {
+            echo
+            echo "## Checksum"
+            echo
+            echo "This is the SHA-256 checksum of \`KurzFiler-mac-arm64.dmg\`:"
+            echo
+            echo "\`$(cut -d' ' -f1 dist/SHA256SUMS.txt)\`"
+          } >> dist/notes.md
+          version="${GITHUB_REF_NAME#v}"
+          gh release create "$GITHUB_REF_NAME" \
+            dist/KurzFiler-mac-arm64.dmg dist/SHA256SUMS.txt \
+            --title "KurzFiler for macOS ${version}" \
+            --notes-file dist/notes.md \
+            $([ -f "$notes" ] || echo --generate-notes)

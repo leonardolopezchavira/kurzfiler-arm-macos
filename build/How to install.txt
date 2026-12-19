@@ -9,16 +9,18 @@ INSTALLATION
 Apple did not notarize this application. Thus, macOS stops the application
 the first time that you open it. Do the procedure that follows.
 
-1. Drag KurzFiler.app into the Applications folder.
-2. Double-click KurzFiler.app. macOS shows a message. Click "Done".
-3. Open System Settings > Privacy & Security.
-4. Scroll down to the KurzFiler message. Click "Open Anyway".
-5. Type your password to confirm.
+1. Drag KurzFiler.app onto the Applications shortcut in this window.
+2. Eject the KurzFiler disk.
+3. Open the Applications folder. Double-click KurzFiler.app.
+   macOS shows a message. Click "Done".
+4. Open System Settings > Privacy & Security.
+5. Scroll down to the KurzFiler message. Click "Open Anyway".
+6. Type your password to confirm.
 
 After this procedure, KurzFiler opens correctly. When you double-click a
 .krz, .k25 or .k26 file, the file opens in KurzFiler.
 
-As an alternative to steps 2 to 5, type this command in Terminal:
+As an alternative to steps 3 to 6, type this command in Terminal:
    xattr -dr com.apple.quarantine /Applications/KurzFiler.app
 
 OPERATION
