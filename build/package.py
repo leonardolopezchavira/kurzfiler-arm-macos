@@ -1,5 +1,5 @@
 """Builds KurzFiler.app (Apple Silicon) from the official Electron macOS arm64 runtime."""
-import os, plistlib, shutil, subprocess, zipfile, sys
+import json, os, time, plistlib, shutil, subprocess, zipfile, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ZIP = os.environ.get('ELECTRON_ZIP', ROOT + '/build/cache/electron-v39.2.7-darwin-arm64.zip')
@@ -7,7 +7,7 @@ RC = os.environ.get('RCODESIGN', 'rcodesign')
 OUT = ROOT + '/dist'
 APP = OUT + '/KurzFiler.app'
 BUNDLE_ID = 'io.github.kurzfiler.mac'
-VERSION = '2.0.0'
+with open(ROOT + '/app/package.json') as f: VERSION = json.load(f)['version']
 
 shutil.rmtree(OUT, ignore_errors=True)
 os.makedirs(OUT)
@@ -69,8 +69,27 @@ print('signed')
 info = subprocess.run([RC, 'print-signature-info', APP], capture_output=True, text=True).stdout
 print('\n'.join(l for l in info.splitlines() if 'identifier' in l or 'flags' in l or 'path' in l)[:3000])
 
-# zip with symlinks kept
-os.chdir(OUT)
+# package: a DMG on macOS (needs hdiutil), a zip elsewhere (for local tests)
 shutil.copy(ROOT + '/build/How to install.txt', OUT + '/How to install.txt')
-subprocess.check_call(['zip', '-qry', 'KurzFiler-mac-arm64.zip', 'KurzFiler.app', 'How to install.txt'])
-print(os.path.getsize('KurzFiler-mac-arm64.zip') // 1048576, 'MB')
+if shutil.which('hdiutil'):
+    stage = OUT + '/dmg'
+    os.makedirs(stage)
+    subprocess.check_call(['ditto', APP, stage + '/KurzFiler.app'])  # keeps symlinks and signature
+    os.symlink('/Applications', stage + '/Applications')
+    shutil.copy(OUT + '/How to install.txt', stage + '/How to install.txt')
+    dmg = OUT + '/KurzFiler-mac-arm64.dmg'
+    for attempt in range(5):  # hdiutil sometimes fails with "Resource busy" on CI machines
+        r = subprocess.run(['hdiutil', 'create', '-volname', 'KurzFiler ' + VERSION, '-srcfolder', stage,
+                            '-fs', 'HFS+', '-format', 'UDZO', '-ov', dmg])
+        if r.returncode == 0: break
+        time.sleep(5)
+    else:
+        sys.exit('hdiutil create failed')
+    shutil.rmtree(stage)
+    out = dmg
+else:
+    print('hdiutil not found (not macOS): making a zip instead of a DMG')
+    os.chdir(OUT)
+    subprocess.check_call(['zip', '-qry', 'KurzFiler-mac-arm64.zip', 'KurzFiler.app', 'How to install.txt'])
+    out = OUT + '/KurzFiler-mac-arm64.zip'
+print(out, os.path.getsize(out) // 1048576, 'MB')

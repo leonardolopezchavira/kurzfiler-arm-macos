@@ -52,14 +52,15 @@ These functions are new in this version:
 
 Apple did not notarize this application. Thus, macOS stops the application the first time that you open it. Do the procedure that follows to open it.
 
-1. Download `KurzFiler-mac-arm64.zip` from the [Releases](../../releases) page.
-2. Unzip the file.
-3. Drag **KurzFiler.app** into the **Applications** folder.
-4. Double-click **KurzFiler.app**. macOS shows a message. Click **Done**.
-5. Open **System Settings > Privacy & Security**.
-6. Click **Open Anyway**.
+1. Download `KurzFiler-mac-arm64.dmg` from the [Releases](../../releases) page.
+2. Double-click the DMG file. A window opens.
+3. In the window, drag **KurzFiler.app** onto the **Applications** shortcut.
+4. Eject the **KurzFiler** disk.
+5. Open the **Applications** folder. Double-click **KurzFiler.app**. macOS shows a message. Click **Done**.
+6. Open **System Settings > Privacy & Security**.
+7. Click **Open Anyway**.
 
-As an alternative to steps 4 to 6, type this command in Terminal:
+As an alternative to steps 5 to 7, type this command in Terminal:
 
 ```sh
 xattr -dr com.apple.quarantine /Applications/KurzFiler.app
@@ -78,8 +79,11 @@ xattr -dr com.apple.quarantine /Applications/KurzFiler.app
 
 ### Build the application
 
-You must have these items:
+The release workflow builds the application automatically. Refer to [Releases](#releases).
 
+To build the application on your computer, you must have these items:
+
+- A Mac computer. Only macOS can make the DMG file. On Linux, the script makes a zip file for tests.
 - Python 3.
 - The `zip` and `unzip` programs.
 - The Electron 39.2.7 `darwin-arm64` zip file. Get it from the [Electron releases](https://github.com/electron/electron/releases/tag/v39.2.7) page.
@@ -91,7 +95,7 @@ To build the application, type this command:
 ELECTRON_ZIP=path/to/electron-v39.2.7-darwin-arm64.zip RCODESIGN=path/to/rcodesign python3 build/package.py
 ```
 
-The script writes the application to `dist/KurzFiler-mac-arm64.zip`.
+On macOS, the script writes the application to `dist/KurzFiler-mac-arm64.dmg`. On Linux, it writes `dist/KurzFiler-mac-arm64.zip`.
 
 To start the application from the source code, install Electron. Then type `electron app`.
 
@@ -109,6 +113,26 @@ node test/difftest.js      # 63 checks against the original program (a JDK is ne
 node test/audiotest.js
 python3 test/uitest.py     # Playwright is necessary
 ```
+
+### Releases
+
+The GitHub workflow `.github/workflows/release.yml` builds the DMG file on a macOS computer and publishes the release.
+
+To make a release, do these steps:
+
+1. Set the new version number in `app/package.json`.
+2. Write the release text in `docs/release-notes/v<version>.md`. For example, `docs/release-notes/v2.1.0.md`.
+3. Commit the changes and push them to `main`.
+4. Make a tag with the same version number. Push the tag:
+
+   ```sh
+   git tag v2.1.0
+   git push origin v2.1.0
+   ```
+
+The workflow builds the DMG file and publishes the release. It adds the SHA-256 checksum to the release text.
+
+To build the DMG file without a release, go to **Actions > Build and release > Run workflow**. The DMG file is then available as a workflow artifact.
 
 ### Differences from the original program
 
