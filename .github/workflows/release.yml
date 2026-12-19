@@ -17,11 +17,12 @@ on:
 permissions:
   contents: write
 
+# Do not name variables RCODESIGN_*: rcodesign reads them as its own settings and stops.
 env:
   ELECTRON_VERSION: 39.2.7
   ELECTRON_SHA256: bda657a77c074ee0c6a0e5d5f6de17918d7cf959306b454f6fadb07a08588883
-  RCODESIGN_VERSION: 0.29.0
-  RCODESIGN_SHA256: d98372d5524226ccf9dc0eda03d4e4f5826182dabb2fc3f2bd303ed9113a748d
+  APPLE_CODESIGN_VERSION: 0.29.0
+  APPLE_CODESIGN_SHA256: d98372d5524226ccf9dc0eda03d4e4f5826182dabb2fc3f2bd303ed9113a748d
 
 jobs:
   build:
@@ -45,8 +46,8 @@ jobs:
             "https://github.com/electron/electron/releases/download/v${ELECTRON_VERSION}/electron-v${ELECTRON_VERSION}-darwin-arm64.zip"
           echo "${ELECTRON_SHA256}  build/cache/electron.zip" | shasum -a 256 -c -
           curl -sSfL -o build/cache/rcodesign.tgz \
-            "https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign%2F${RCODESIGN_VERSION}/apple-codesign-${RCODESIGN_VERSION}-macos-universal.tar.gz"
-          echo "${RCODESIGN_SHA256}  build/cache/rcodesign.tgz" | shasum -a 256 -c -
+            "https://github.com/indygreg/apple-platform-rs/releases/download/apple-codesign%2F${APPLE_CODESIGN_VERSION}/apple-codesign-${APPLE_CODESIGN_VERSION}-macos-universal.tar.gz"
+          echo "${APPLE_CODESIGN_SHA256}  build/cache/rcodesign.tgz" | shasum -a 256 -c -
           tar -xzf build/cache/rcodesign.tgz -C build/cache --strip-components=1
 
       - name: Build KurzFiler.app and the DMG
